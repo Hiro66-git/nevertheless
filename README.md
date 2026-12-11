@@ -53,6 +53,39 @@ files:    AES-256-GCM(DEK) blob → ciphertext only in R2
 
 ---
 
+## Where does it actually run? (Termux vs PC vs your friends' phones)
+
+**Your devices are only build consoles. The server lives on Cloudflare.**
+
+```
+your Termux phone ──┐
+                    ├── npm run deploy ──► Cloudflare edge ──► https://nevertheless.xxx.workers.dev
+your PC ────────────┘        (one command)   (always on)         ▲
+                                                                  │
+                                        friends just open this link —
+                                        no Termux, no PC, no tunnel,
+                                        works even when your devices are off
+```
+
+- **"Start the Termux server"** = run `npm run deploy` from Termux. That pushes
+  the code to Cloudflare and prints your public URL. There is nothing to keep
+  running afterwards — no `wrangler dev`, no ngrok, no port forwarding.
+  (`npm run dev` exists only for testing on your own device at `localhost:8787`.)
+- **Friends enter via the link** you get from deploy + your `ACCESS_KEY`.
+  They never need Termux, a PC, or your phone to be online.
+- **Phones are first-class**: the UI is mobile-first (drawer sidebar, camera &
+  gallery uploads, touch targets, safe-area insets), served over HTTPS (which
+  Cloudflare enables automatically — required for encryption and clipboard).
+  Tested targets: Chrome/Samsung Internet/Firefox on Android, Safari on iOS.
+  Users can **Add to Home Screen** — it installs with an app icon and opens
+  full-screen like a native app.
+- **Honest phone caveats**: chat updates while the tab is open (refresh every
+  2.5 s, instant on return to the tab); no background push notifications yet;
+  private-chat media is capped at 20 MB and community media at 50 MB (long 4K
+  camera clips can exceed that — record 1080p or keep clips short).
+
+---
+
 ## Setup — Termux (old phone)
 
 ```bash
